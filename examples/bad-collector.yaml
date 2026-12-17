@@ -1,0 +1,29 @@
+# Example bad config for baysoz-collectorcfg — Baysöz Labs <baysozlabs@proton.me>
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+  prometheus:
+    config:
+      scrape_configs: []
+processors:
+  batch: {}
+  memory_limiter:
+    limit_mib: 256
+exporters:
+  debug: {}
+  otlp:
+    endpoint: collector.internal:4317
+    headers:
+      Authorization: "Bearer sk-live-SECRETSECRET1234"
+extensions:
+  health_check:
+    endpoint: 127.0.0.1:13133
+service:
+  extensions: [health_check, zpages]
+  pipelines:
+    traces:
+      receivers: [otlp, jaeger]
+      processors: [batch, memory_limiter]
+      exporters: [debug, otlphttp]
